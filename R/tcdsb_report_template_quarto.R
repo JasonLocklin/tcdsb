@@ -58,7 +58,3 @@ tcdsb_report_template_quarto <- function(report_name){
                 mode = "wb")
 
   }
-
-tcdsb_report_template_quarto()
-
-
