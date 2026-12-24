@@ -52,22 +52,14 @@ tcdsb_diverge_plot_function <- function(df,
   }
 
 
-  # Number of levels
-  # fct_levels <- fct_6
   n_levels <- length(fct_levels)
 
   if (!n_levels %in% c(2, 4, 6))
     stop("Factor levels must be 2, 4, or 6.")
 
-  # Right Label Factor Level
-
-  if (n_levels == 2) {
-    top_fct_level <- fct_levels[2]
-  } else if (n_levels == 4) {
-    top_fct_level <- fct_levels[4]
-  } else{
-    top_fct_level <- fct_levels[6]
-  }
+  unknown <- setdiff(dplyr::pull(df, {{ response_col }}), fct_levels)
+  if (length(unknown) > 0)
+    stop("`response_col` has values that are not in `fct_levels`: ", toString(unknown))
 
   # Dynamic color palette
   colour_palette <- switch(
@@ -97,27 +89,28 @@ tcdsb_diverge_plot_function <- function(df,
 
 
   df <- df |>
+    dplyr::ungroup() |>
     dplyr::mutate({{ response_col }} := factor({{ response_col }}, levels = fct_levels)) |>
     dplyr::arrange({{ group_col }}, {{ response_col }})
 
   # Number of groups for annotation labels
 
-  num_groups <- nrow(df |> dplyr::select({{ group_col }}) |> dplyr::distinct())
+  num_groups <- dplyr::n_distinct(dplyr::pull(df, {{ group_col }}))
 
-  # Compute positions dynamically
+  # Bars run left and right from zero, which sits between the disagree and the agree half of the levels. A group may have no
+  # answers at some level, so the halves come from the levels, not from the number of rows.
+  low_levels <- fct_levels[seq_len(n_levels / 2)]
   df <- df |>
-    dplyr::group_by({{ group_col }}) |>
     dplyr::mutate(
-      left_count = n() / 2,
-      middle_shift = sum({{ percent_col }}[seq_len(first(left_count))]),
-      # scalar left_count
-      lagged_percent = dplyr::lag({{ percent_col }}, default = 0),
-      left = cumsum(lagged_percent) - middle_shift,
-      right = cumsum({{ percent_col }}) - middle_shift,
+      left_total = sum(({{ percent_col }})[{{ response_col }} %in% low_levels]),
+      right_total = sum({{ percent_col }}) - left_total,
+      right = cumsum({{ percent_col }}) - left_total,
+      left = right - {{ percent_col }},
       middle_point = (left + right) / 2,
-      width = right - left
-    ) |>
-    dplyr::ungroup()
+      width = right - left,
+      .by = {{ group_col }}
+    )
+  group_totals <- df |> dplyr::distinct({{ group_col }}, left_total, right_total)
 
   plot <- df |>
     ggplot2::ggplot() +
@@ -153,11 +146,11 @@ tcdsb_diverge_plot_function <- function(df,
     ) +
     # Add left total labels
     ggplot2::geom_text(
-      data = df |> dplyr::filter({{response_col}} == fct_levels[1]),
+      data = group_totals,
       ggplot2::aes(
         x = -1.1,
         y = {{ group_col }},
-        label = scales::percent(abs(left), accuracy = 1)
+        label = scales::percent(left_total, accuracy = 1)
       ),
       family = font,
       size = 4 * font_size,
@@ -177,11 +170,11 @@ tcdsb_diverge_plot_function <- function(df,
     ) +
     # Add right total labels
     ggplot2::geom_text(
-      data = df |> dplyr::filter({{response_col}} == top_fct_level),
+      data = group_totals,
       ggplot2::aes(
         x = 1.1,
         y = {{ group_col }},
-        label = scales::percent(abs(right), accuracy = 1)
+        label = scales::percent(right_total, accuracy = 1)
       ),
       family = font,
       size = 4 * font_size,
