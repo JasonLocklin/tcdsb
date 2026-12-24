@@ -1,55 +1,12 @@
-#' Report Template - PDF
-#' A function that downloads an .Rmd template, images and .tex files for a TCDSB themed report template.
-#' @param report_name
-#' Name of the report to be created.
-#' @return Templates and images for a TCDSB themed report
-#' @export
+#' Create a LaTeX PDF report (defunct)
 #'
-#' @examples
-#' # tcdsb_report_template_pdf(test_report)
-
-tcdsb_report_template_pdf <- function(report_name){
-
-  report_name <- deparse(substitute(report_name)) #makes names a character string
-
-  # Download .rmd file ----
-  download.file("https://raw.githubusercontent.com/grousell/tcdsb/master/templates/tcdsb_report_template.Rmd",
-                destfile = glue::glue("{report_name}.rmd")
-  )
-
-  # Download .tex template ----
-
-  download.file("https://raw.githubusercontent.com/grousell/tcdsb/master/templates/in-header.tex",
-                destfile = glue::glue("in-header.tex")
-  )
-
-  # Create images file if needed ----
-  if (file.exists("assets")){
-
-  } else {
-    dir.create("assets")
-  }
-
-  # Download TCDSB images ----
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/r_a_footer.png?raw=true",
-                destfile = "assets/r_a_footer.png",
-                mode = "wb")
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/r_a_logo.png?raw=true",
-                destfile = "assets/r_a_logo.png",
-                mode = "wb")
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/tcdsb_logo.png?raw=true",
-                destfile = "assets/tcdsb_logo.png",
-                mode = "wb")
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/tcdsb_logo_BW.png?raw=true",
-                destfile = "assets/tcdsb_logo_BW.png",
-                mode = "wb")
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/title_page_background.png?raw=true",
-                destfile = "assets/title_page_background.png",
-                mode = "wb")
-  }
-
+#' \strong{Defunct.} Calling it is an error. PDF reports are made with Typst, which needs no LaTeX installation: use
+#' \code{\link{tcdsb_report_template_quarto}()}.
+#'
+#' @param ... Ignored.
+#'
+#' @return Does not return: always an error.
+#' @export
+tcdsb_report_template_pdf <- function(...) {
+  .Defunct("tcdsb_report_template_quarto", package = "tcdsb")
+}
