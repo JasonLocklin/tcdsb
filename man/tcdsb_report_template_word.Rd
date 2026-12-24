@@ -8,7 +8,7 @@ A function that downloads an .Rmd template, .R script and Word templates for a T
 tcdsb_report_template_word(report_name)
 }
 \arguments{
-\item{report_name}{Name of the report to be created.}
+\item{report_name}{Name of the new document, without its extension; with or without quotes.}
 }
 \value{
 Templates and scripts to create the report

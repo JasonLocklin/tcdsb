@@ -1,8 +1,7 @@
 
 #' Report Template - Word
 #' A function that downloads an .Rmd template, .R script and Word templates for a TCDSB themed report template.
-#' @param report_name
-#' Name of the report to be created.
+#' @param report_name Name of the new document, without its extension; with or without quotes.
 #' @return
 #' Templates and scripts to create the report
 #' @export
@@ -11,7 +10,7 @@
 #' #tcdsb_report_template_word("test_report")
 
 tcdsb_report_template_word <- function(report_name){
-  report_name <- deparse(substitute(report_name)) #makes names a character string
+  report_name <- as.character(substitute(report_name)) # takes my_report and "my_report"
 
   if(file.exists("assets")){
   } else{

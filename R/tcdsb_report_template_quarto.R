@@ -1,7 +1,6 @@
 #' Report Template - Quarto PDF
 #' A function that downloads an .qmd template and associate .typ and .lua files for a TCDSB themed report template.
-#' @param report_name
-#' Name of the report to be created.
+#' @param report_name Name of the new document, without its extension; with or without quotes.
 #' @return
 #' Templates and scripts to create the report
 #' @examples
@@ -10,7 +9,7 @@
 #' @export
 
 tcdsb_report_template_quarto <- function(report_name){
-  report_name <- deparse(substitute(report_name)) #makes names a character string
+  report_name <- as.character(substitute(report_name)) # takes my_report and "my_report"
   # report_name <- "report_template"
 
   if(file.exists("assets")){

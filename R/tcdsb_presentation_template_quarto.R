@@ -1,8 +1,7 @@
 
 #' Presentation Template - RevealJS
 #'
-#' @param presentation_name
-#' File name
+#' @param presentation_name Name of the new document, without its extension; with or without quotes.
 #'
 #' @returns
 #' Template to produce RevealJS presentation
@@ -14,7 +13,7 @@
 
 tcdsb_presentation_template_quarto <- function(presentation_name){
 
-  report_name <- deparse(substitute(presentation_name)) #makes names a character string
+  presentation_name <- as.character(substitute(presentation_name)) # takes my_slides and "my_slides"
 
   if(file.exists("assets")){
   } else{
@@ -59,7 +58,7 @@ tcdsb_presentation_template_quarto <- function(presentation_name){
                 destfile = "assets/title_slide_background.png",
                 mode = "wb")
 
-  download.file("https://github.com/grousell/tcdsb/blob/master/images/r_a_logo.png?raw=true",
+  download.file("https://github.com/grousell/tcdsb/blob/master/assets/r_a_logo.png?raw=true",
                 destfile = "assets/r_a_logo.png",
                 mode = "wb")
 

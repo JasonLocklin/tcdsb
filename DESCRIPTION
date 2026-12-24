@@ -47,6 +47,7 @@ Suggests:
     renv,
     rmarkdown,
     testthat (>= 3.0.0),
+    withr,
     yaml
 VignetteBuilder: knitr
 Config/testthat/edition: 3

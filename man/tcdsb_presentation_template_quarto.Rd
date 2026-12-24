@@ -7,7 +7,7 @@
 tcdsb_presentation_template_quarto(presentation_name)
 }
 \arguments{
-\item{presentation_name}{File name}
+\item{presentation_name}{Name of the new document, without its extension; with or without quotes.}
 }
 \value{
 Template to produce RevealJS presentation

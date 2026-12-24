@@ -8,7 +8,7 @@ A function that downloads an .qmd template and associate .typ and .lua files for
 tcdsb_report_template_quarto(report_name)
 }
 \arguments{
-\item{report_name}{Name of the report to be created.}
+\item{report_name}{Name of the new document, without its extension; with or without quotes.}
 }
 \value{
 Templates and scripts to create the report
