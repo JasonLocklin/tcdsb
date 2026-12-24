@@ -2,7 +2,8 @@
 #' A function to create plots of other responses (i.e. Missing, Neutral) to pair
 #' with TCDSB Diverging Plots
 #'
-#' @param df Data frame in long format
+#' @param df Data frame in long format, with a row for every group of the plot beside it, also where the percentage is 0: this plot
+#'   does not show the names of its groups, so a missing one would shift its bars
 #' @param group_col Column with groups
 #' @param response_col Column with responses
 #' @param percent_col Column with percentages
@@ -19,16 +20,12 @@
 #' @export
 #'
 #' @examples
-#' # Not run
-#' # df |>
-#' #   dplyr::filter(response == "Neutral") |>
-#' #   tcdsb_diverge_plot_other_function(
-#' #     group_col = Question,
-#' #     response_col = response,
-#' #     percent_col = percent,
-#' #     label = "Neutral"
-#' #     )
-
+#' neutral <- data.frame(
+#'   question = c("I feel safe", "I like reading"),
+#'   response = "Neutral",
+#'   percent = c(0.05, 0.2)
+#' )
+#' tcdsb_diverge_plot_other_function(neutral, question, response, percent, label = "Neutral", font = "sans")
 tcdsb_diverge_plot_other_function <- function(df,
                                         group_col,
                                         response_col,
@@ -41,85 +38,26 @@ tcdsb_diverge_plot_other_function <- function(df,
                                         x_max = 1,
                                         font_size = 1,
                                         bar_width =  0.75) {
-  # Ensure required columns are of the correct type
-  if (!is.character(dplyr::pull(df, {{ group_col }}))) {
-    stop("`group_col` must be of type character.")
-  }
-  if (!is.character(dplyr::pull(df, {{ response_col }}))) {
-    stop("`response_col` must be of type character.")
-  }
-  if (!is.numeric(dplyr::pull(df, {{ percent_col }}))) {
-    stop("`percent_col` must be of type numeric.")
-  }
+  check_plot_columns(df, {{ group_col }}, {{ response_col }}, {{ percent_col }})
+  n_groups <- dplyr::n_distinct(dplyr::pull(df, {{ group_col }}))
 
-  num_groups <- nrow(
-    df |> dplyr::select({{ group_col }}) |> dplyr::distinct()
-  )
-
-  plot <- df |>
-    ggplot2::ggplot() +
-    ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::geom_col(ggplot2::aes(y = {{ group_col }},
-                 x = {{ percent_col }},
-                 fill = {{ response_col }}),
-             width = bar_width) +
-    ggplot2::scale_fill_manual(
-      values = {{ bar_color }},
-      drop = FALSE,
-      labels = function(x) stringr::str_wrap(x, width = legend_width)
+  ggplot2::ggplot(df) +
+    ggplot2::geom_col(
+      ggplot2::aes(x = {{ percent_col }}, y = {{ group_col }}, fill = {{ response_col }}),
+      width = bar_width
     ) +
-    ggplot2::scale_y_discrete(labels = function(x) stringr::str_wrap(x, width = label_width)) +
-    ggplot2::scale_x_continuous(labels = function(x) scales::percent_format()(abs(x)),
-                       limits = c(0, {{ x_max }}),
-                       expand = ggplot2::expansion()
+    ggplot2::geom_text(
+      ggplot2::aes(x = {{ percent_col }}, y = {{ group_col }}, label = scales::percent({{ percent_col }}, accuracy = 1)),
+      hjust = -0.6, # to the right of the bar's end
+      size = 3 * font_size,
+      family = font
     ) +
-    ggplot2::geom_text(ggplot2::aes(x = {{ percent_col }},
-                  y = {{ group_col }},
-                  label = scales::percent({{ percent_col }}, accuracy = 1),
-                  hjust = -0.6
-    ),
-    size = 3 * font_size,
-    family = font) +
-    # Add TITLE
-    ggplot2::annotate("text", x = (x_max / 2), y = num_groups + 0.75,
-             label = label,
-             size = 4 * font_size,                # Font size (in mm, not pt)
-             family = font,
-             fontface = 'bold',) +
-    ggplot2::labs(x = NULL, y = NULL) +
+    diverge_plot_title(label, x = x_max / 2, y = n_groups + 0.75, font, font_size) +
+    ggplot2::scale_x_continuous(limits = c(0, x_max), expand = ggplot2::expansion()) +
+    ggplot2::scale_fill_manual(values = bar_color, labels = \(x) stringr::str_wrap(x, width = legend_width)) +
+    diverge_plot_look(font, font_size, label_width) +
     ggplot2::theme(
-      title = ggplot2::element_text(colour = "black",
-                                    size = (14 * font_size)
-      ),
-      plot.title.position = "plot",
-      text = ggplot2::element_text(size = (12 * font_size),
-                                   family = font),
-      plot.title = ggplot2::element_text(hjust = 0.5),
-      plot.subtitle = ggplot2::element_text(hjust = 0.5),
-      plot.margin = ggplot2::unit(c(4, 1, 1, 1), "lines"),  # top, right, bottom, left
-      panel.background = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_blank(),
-      panel.grid.minor.y = ggplot2::element_line(colour = "NA"),
-      panel.grid.major.x = ggplot2::element_blank(),
-      panel.grid.minor.x = ggplot2::element_line(colour = "NA"),
-      axis.title.x = ggplot2::element_text(colour = "black",
-                                           size = (13 * font_size)
-      ),
-      axis.title.y = ggplot2::element_text(colour = "black",
-                                           size = (13 * font_size),
-                                           angle = 90),
-      axis.text.y = ggplot2::element_blank(),
-      axis.text.x = ggplot2::element_blank(),
-
-      axis.ticks.y = ggplot2::element_blank(),
-      axis.ticks.x = ggplot2::element_blank(),
-      legend.text = ggplot2::element_text(colour = "black",
-                                          size = (10 * font_size)),
-      legend.position = "none",
-      legend.title = ggplot2::element_blank(),
-      legend.key = ggplot2::element_blank()
+      axis.text.y = ggplot2::element_blank(), # the diverging plot beside it names the groups
+      legend.position = "none"
     )
-  return(plot)
 }
-

@@ -7,7 +7,7 @@
 tcdsb_ggplot_theme(text_scale = 1)
 }
 \arguments{
-\item{text_scale}{Numeric value to scale font sizes in plot. Default = 1.}
+\item{text_scale}{Multiplies every text size: 1.5 makes the text half again as large, for slides.}
 }
 \value{
 A ggplot theme
@@ -16,8 +16,8 @@ A ggplot theme
 TCDSB ggplot Theme
 }
 \examples{
-# df |>
-#   ggplot(aes (x = x, y = y)) +
-#   geom_bar() +
-#   tcdsb_ggplot_theme()
+plot <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(displ, hwy)) +
+  ggplot2::geom_point() +
+  tcdsb_ggplot_theme()
+# Printing it needs the font Century Gothic
 }

@@ -1,5 +1,7 @@
 #' TCDSB Diverging Plots
-#' A function that creates a diverging bar chart, using 2, 4 or 6 factor levels.
+#'
+#' A diverging bar chart of survey answers with 2, 4 or 6 levels, and the total of each half beside it. Bars under 5% (times `font_size`) have no
+#' label; the totals include them.
 #'
 #' @param df Data frame in long format
 #' @param group_col Column with groups
@@ -19,14 +21,21 @@
 #' @export
 #'
 #' @examples
-#' # Not run
-#' # df |>
-#' #   tcdsb_diverge_plot_function(
-#' #     group_col = Question,
-#' #     response_col = response,
-#' #     percent_col = percent,
-#' #     fct_levels = c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree"))
-
+#' survey <- data.frame(
+#'   question = rep(c("I feel safe", "I like reading"), each = 4),
+#'   response = c("Strongly disagree", "Disagree", "Agree", "Strongly agree"),
+#'   percent = c(0.05, 0.15, 0.45, 0.35, 0.2, 0.3, 0.3, 0.2)
+#' )
+#' tcdsb_diverge_plot_function(
+#'   survey,
+#'   group_col = question,
+#'   response_col = response,
+#'   percent_col = percent,
+#'   fct_levels = c("Strongly disagree", "Disagree", "Agree", "Strongly agree"),
+#'   left_label = "Disagree",
+#'   right_label = "Agree",
+#'   font = "sans"
+#' )
 tcdsb_diverge_plot_function <- function(df,
                                         group_col,
                                         response_col,
@@ -40,192 +49,106 @@ tcdsb_diverge_plot_function <- function(df,
                                         left_label = "Left Label",
                                         right_label = "Right Label",
                                         bar_width =  0.75) {
-  # Ensure required columns are of the correct type
-  if (!is.character(dplyr::pull(df, {{ group_col }}))) {
-    stop("`group_col` must be of type character.")
+  check_plot_columns(df, {{ group_col }}, {{ response_col }}, {{ percent_col }})
+  if (!length(fct_levels) %in% c(2, 4, 6)) {
+    stop("Factor levels must be 2, 4, or 6.", call. = FALSE)
   }
-  if (!is.character(dplyr::pull(df, {{ response_col }}))) {
-    stop("`response_col` must be of type character.")
-  }
-  if (!is.numeric(dplyr::pull(df, {{ percent_col }}))) {
-    stop("`percent_col` must be of type numeric.")
-  }
-
-
-  n_levels <- length(fct_levels)
-
-  if (!n_levels %in% c(2, 4, 6))
-    stop("Factor levels must be 2, 4, or 6.")
-
   unknown <- setdiff(dplyr::pull(df, {{ response_col }}), fct_levels)
-  if (length(unknown) > 0)
-    stop("`response_col` has values that are not in `fct_levels`: ", toString(unknown))
+  if (length(unknown) > 0) {
+    stop("`response_col` has values that are not in `fct_levels`: ", toString(unknown), call. = FALSE)
+  }
 
-  # Dynamic color palette
-  colour_palette <- switch(
-    as.character(n_levels),
-    "2" = stats::setNames(c(low_colour, high_colour), fct_levels),
-    "4" = stats::setNames(
-      c(
-        low_colour,
-        colorspace::lighten(low_colour, 0.3),
-        colorspace::lighten(high_colour, 0.3),
-        high_colour
-      ),
-      fct_levels
-    ),
-    "6" = stats::setNames(
-      c(
-        low_colour,
-        colorspace::lighten(low_colour, 0.3),
-        colorspace::lighten(low_colour, 0.6),
-        colorspace::lighten(high_colour, 0.6),
-        colorspace::lighten(high_colour, 0.3),
-        high_colour
-      ),
-      fct_levels
-    )
-  )
+  # The strongest colour is at each end, the lightest beside zero.
+  n_half <- length(fct_levels) / 2
+  low_levels <- fct_levels[seq_len(n_half)]
+  lighter <- c(0, 0.3, 0.6)[seq_len(n_half)]
+  level_colours <- c(colorspace::lighten(low_colour, lighter), rev(colorspace::lighten(high_colour, lighter)))
 
-
-  df <- df |>
+  # In each group the bars follow one another in level order, shifted left by the total of the low levels: that puts zero between
+  # the two halves, also when a group has no row for some level.
+  bars <- df |>
     dplyr::ungroup() |>
     dplyr::mutate({{ response_col }} := factor({{ response_col }}, levels = fct_levels)) |>
-    dplyr::arrange({{ group_col }}, {{ response_col }})
-
-  # Number of groups for annotation labels
-
-  num_groups <- dplyr::n_distinct(dplyr::pull(df, {{ group_col }}))
-
-  # Bars run left and right from zero, which sits between the disagree and the agree half of the levels. A group may have no
-  # answers at some level, so the halves come from the levels, not from the number of rows.
-  low_levels <- fct_levels[seq_len(n_levels / 2)]
-  df <- df |>
+    dplyr::arrange({{ group_col }}, {{ response_col }}) |>
     dplyr::mutate(
       left_total = sum(({{ percent_col }})[{{ response_col }} %in% low_levels]),
       right_total = sum({{ percent_col }}) - left_total,
-      right = cumsum({{ percent_col }}) - left_total,
-      left = right - {{ percent_col }},
-      middle_point = (left + right) / 2,
-      width = right - left,
+      middle_point = cumsum({{ percent_col }}) - {{ percent_col }} / 2 - left_total,
       .by = {{ group_col }}
     )
-  group_totals <- df |> dplyr::distinct({{ group_col }}, left_total, right_total)
+  wide_bars <- bars |> dplyr::filter({{ percent_col }} >= 0.05 * font_size)
+  group_totals <- bars |> dplyr::distinct({{ group_col }}, left_total, right_total)
+  title_height <- nrow(group_totals) + 0.75
 
-  plot <- df |>
-    ggplot2::ggplot() +
-    ggplot2::coord_cartesian(clip = "off") +
-    ggplot2::geom_tile(ggplot2::aes(
-      x = middle_point,
-      y = {{ group_col }},
-      width = width,
-      fill = {{ response_col }}
-    ), height = bar_width) +
-    ggplot2::scale_y_discrete(
-      labels = function(x)
-        stringr::str_wrap(x, width = label_width)
+  # The bars run from -1 to 1: the totals stand just outside them, at -1.1 and 1.1.
+  ggplot2::ggplot(bars) +
+    ggplot2::geom_tile(
+      ggplot2::aes(x = middle_point, y = {{ group_col }}, width = {{ percent_col }}, fill = {{ response_col }}),
+      height = bar_width
     ) +
-    ggplot2::scale_x_continuous(
-      limits = c(-1.1, 1.1),
-      labels = function(x)
-        scales::percent_format()(abs(x))
-    ) +
-    ggplot2::scale_fill_manual(values = colour_palette, drop = FALSE) +
-    ggplot2::geom_vline(xintercept = 0,
-               color = 'black',
-               linewidth = 0.25) +
-    # Add all labels
+    ggplot2::geom_vline(xintercept = 0, colour = "black", linewidth = 0.25) +
     ggplot2::geom_text(
-      ggplot2::aes(
-        x = middle_point,
-        y = {{ group_col }},
-        label = scales::percent({{ percent_col }}, accuracy = 1)
-      ),
+      ggplot2::aes(x = middle_point, y = {{ group_col }}, label = scales::percent({{ percent_col }}, accuracy = 1)),
+      data = wide_bars,
       size = 3 * font_size,
       family = font
     ) +
-    # Add left total labels
     ggplot2::geom_text(
+      ggplot2::aes(x = -1.1, y = {{ group_col }}, label = scales::percent(left_total, accuracy = 1)),
       data = group_totals,
-      ggplot2::aes(
-        x = -1.1,
-        y = {{ group_col }},
-        label = scales::percent(left_total, accuracy = 1)
-      ),
-      family = font,
       size = 4 * font_size,
-      fontface = 'bold',
-      inherit.aes = FALSE  # Important so it uses only the aesthetics you specify here
-    ) +
-    # Add left total TITLE
-    ggplot2::annotate(
-      "text",
-      x = -1,
-      y = num_groups + 0.75,
-      label = left_label,
-      size = 4 * font_size,
-      # Font size (in mm, not pt)
       family = font,
-      fontface = 'bold',
+      fontface = "bold"
     ) +
-    # Add right total labels
+    diverge_plot_title(left_label, x = -1, y = title_height, font, font_size) +
     ggplot2::geom_text(
+      ggplot2::aes(x = 1.1, y = {{ group_col }}, label = scales::percent(right_total, accuracy = 1)),
       data = group_totals,
-      ggplot2::aes(
-        x = 1.1,
-        y = {{ group_col }},
-        label = scales::percent(right_total, accuracy = 1)
-      ),
-      family = font,
       size = 4 * font_size,
-      fontface = 'bold',
-      inherit.aes = FALSE  # Important so it uses only the aesthetics you specify here
-    ) +
-    # Add right total TITLE
-    ggplot2::annotate(
-      "text",
-      x = 1,
-      y = num_groups + 0.75,
-      label = right_label,
-      size = 4 * font_size,
-      # Font size (in mm, not pt)
       family = font,
-      fontface = 'bold',
+      fontface = "bold"
     ) +
-    ggplot2::labs(x = NULL, y = NULL) +
+    diverge_plot_title(right_label, x = 1, y = title_height, font, font_size) +
+    ggplot2::scale_x_continuous(limits = c(-1.1, 1.1)) +
+    # drop = FALSE: the legend shows every level, also one that nobody chose.
+    ggplot2::scale_fill_manual(values = stats::setNames(level_colours, fct_levels), drop = FALSE) +
+    diverge_plot_look(font, font_size, label_width) +
     ggplot2::theme(
-      title = ggplot2::element_text(colour = "black", size = (14 * font_size)),
-      plot.title.position = "plot",
-      text = ggplot2::element_text(size = (12 * font_size), family = font),
-      plot.title = ggplot2::element_text(hjust = 0.5),
-      plot.subtitle = ggplot2::element_text(hjust = 0.5),
-      plot.margin = ggplot2::unit(c(4, 1, 1, 1), "lines"),
-      # top, right, bottom, left
-      panel.background = ggplot2::element_blank(),
-      panel.border = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_blank(),
-      panel.grid.minor.y = ggplot2::element_line(colour = "NA"),
       panel.grid.major.x = ggplot2::element_line(colour = "grey90"),
-      panel.grid.minor.x = ggplot2::element_line(colour = "NA"),
-      axis.title.x = ggplot2::element_text(colour = "black", size = (13 * font_size)),
-      axis.title.y = ggplot2::element_text(
-        colour = "black",
-        size = (13 * font_size),
-        angle = 90
-      ),
-      axis.text.x = ggplot2::element_blank(),
-      axis.text.y = ggplot2::element_text(
-        colour = "black",
-        size = (11 * font_size),
-        hjust = 1
-      ),
-      axis.ticks.y = ggplot2::element_blank(),
-      axis.ticks.x = ggplot2::element_blank(),
-      legend.text = ggplot2::element_text(colour = "black", size = (10 * font_size)),
-      legend.position = ("bottom"),
-      legend.title = ggplot2::element_blank(),
-      legend.key = ggplot2::element_blank()
+      legend.location = "plot" # centred on the whole plot: long question labels pushed it off the right edge
     )
+}
 
-  return(plot)
+# The three helpers below also serve tcdsb_diverge_plot_other_function(), so that the two line up side by side.
+
+check_plot_columns <- function(df, group_col, response_col, percent_col) {
+  if (!is.character(dplyr::pull(df, {{ group_col }}))) {
+    stop("`group_col` must be of type character.", call. = FALSE)
+  }
+  if (!is.character(dplyr::pull(df, {{ response_col }}))) {
+    stop("`response_col` must be of type character.", call. = FALSE)
+  }
+  if (!is.numeric(dplyr::pull(df, {{ percent_col }}))) {
+    stop("`percent_col` must be of type numeric.", call. = FALSE)
+  }
+}
+
+# A title inside the plot, above the bars.
+diverge_plot_title <- function(label, x, y, font, font_size) {
+  ggplot2::annotate("text", x = x, y = y, label = label, size = 4 * font_size, family = font, fontface = "bold")
+}
+
+diverge_plot_look <- function(font, font_size, label_width) {
+  list(
+    ggplot2::coord_cartesian(clip = "off"), # the titles are outside the panel
+    ggplot2::scale_y_discrete(labels = \(x) stringr::str_wrap(x, width = label_width)),
+    ggplot2::labs(x = NULL, y = NULL),
+    tcdsb_ggplot_theme(text_scale = font_size),
+    ggplot2::theme(
+      text = ggplot2::element_text(family = font),
+      plot.margin = ggplot2::unit(c(4, 1, 1, 1), "lines"), # room above for the titles
+      panel.grid.major.y = ggplot2::element_blank(),
+      axis.text.x = ggplot2::element_blank()
+    )
+  )
 }

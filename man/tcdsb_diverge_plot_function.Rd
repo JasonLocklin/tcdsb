@@ -2,8 +2,7 @@
 % Please edit documentation in R/tcdsb_diverge_plot_function.R
 \name{tcdsb_diverge_plot_function}
 \alias{tcdsb_diverge_plot_function}
-\title{TCDSB Diverging Plots
-A function that creates a diverging bar chart, using 2, 4 or 6 factor levels.}
+\title{TCDSB Diverging Plots}
 \usage{
 tcdsb_diverge_plot_function(
   df,
@@ -52,15 +51,23 @@ tcdsb_diverge_plot_function(
 A ggplot object
 }
 \description{
-TCDSB Diverging Plots
-A function that creates a diverging bar chart, using 2, 4 or 6 factor levels.
+A diverging bar chart of survey answers with 2, 4 or 6 levels, and the total of each half beside it. Bars under 5\% (times \code{font_size}) have no
+label; the totals include them.
 }
 \examples{
-# Not run
-# df |>
-#   tcdsb_diverge_plot_function(
-#     group_col = Question,
-#     response_col = response,
-#     percent_col = percent,
-#     fct_levels = c("Strongly Disagree", "Disagree", "Agree", "Strongly Agree"))
+survey <- data.frame(
+  question = rep(c("I feel safe", "I like reading"), each = 4),
+  response = c("Strongly disagree", "Disagree", "Agree", "Strongly agree"),
+  percent = c(0.05, 0.15, 0.45, 0.35, 0.2, 0.3, 0.3, 0.2)
+)
+tcdsb_diverge_plot_function(
+  survey,
+  group_col = question,
+  response_col = response,
+  percent_col = percent,
+  fct_levels = c("Strongly disagree", "Disagree", "Agree", "Strongly agree"),
+  left_label = "Disagree",
+  right_label = "Agree",
+  font = "sans"
+)
 }

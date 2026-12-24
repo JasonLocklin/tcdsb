@@ -1,17 +1,15 @@
 #' TCDSB ggplot Theme
 #'
-#' @param text_scale
-#' Numeric value to scale font sizes in plot. Default = 1.
+#' @param text_scale Multiplies every text size: 1.5 makes the text half again as large, for slides.
 #'
 #' @return A ggplot theme
 #' @export
 #'
 #' @examples
-#' # df |>
-#' #   ggplot(aes (x = x, y = y)) +
-#' #   geom_bar() +
-#' #   tcdsb_ggplot_theme()
-
+#' plot <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(displ, hwy)) +
+#'   ggplot2::geom_point() +
+#'   tcdsb_ggplot_theme()
+#' # Printing it needs the font Century Gothic
 tcdsb_ggplot_theme <- function(text_scale = 1) {
 
   chart_font <- "Century Gothic"
@@ -28,9 +26,9 @@ tcdsb_ggplot_theme <- function(text_scale = 1) {
 
     panel.border = ggplot2::element_blank(),
     panel.grid.major.y = ggplot2::element_line(colour = "grey90"),
-    panel.grid.minor.y = ggplot2::element_line(colour = "NA"),
-    panel.grid.major.x = ggplot2::element_line(colour = "NA"),
-    panel.grid.minor.x = ggplot2::element_line(colour = "NA"),
+    panel.grid.minor.y = ggplot2::element_blank(),
+    panel.grid.major.x = ggplot2::element_blank(),
+    panel.grid.minor.x = ggplot2::element_blank(),
 
     axis.title.x = ggplot2::element_text(
       colour = "black", size = (13 * text_scale)

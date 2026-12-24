@@ -22,7 +22,8 @@ tcdsb_diverge_plot_other_function(
 )
 }
 \arguments{
-\item{df}{Data frame in long format}
+\item{df}{Data frame in long format, with a row for every group of the plot beside it, also where the percentage is 0: this plot
+does not show the names of its groups, so a missing one would shift its bars}
 
 \item{group_col}{Column with groups}
 
@@ -55,13 +56,10 @@ A function to create plots of other responses (i.e. Missing, Neutral) to pair
 with TCDSB Diverging Plots
 }
 \examples{
-# Not run
-# df |>
-#   dplyr::filter(response == "Neutral") |>
-#   tcdsb_diverge_plot_other_function(
-#     group_col = Question,
-#     response_col = response,
-#     percent_col = percent,
-#     label = "Neutral"
-#     )
+neutral <- data.frame(
+  question = c("I feel safe", "I like reading"),
+  response = "Neutral",
+  percent = c(0.05, 0.2)
+)
+tcdsb_diverge_plot_other_function(neutral, question, response, percent, label = "Neutral", font = "sans")
 }
