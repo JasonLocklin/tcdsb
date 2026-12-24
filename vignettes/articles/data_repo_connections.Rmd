@@ -1,0 +1,170 @@
+---
+title: "Connecting to the data repository"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+Connect with `DBI::dbConnect()` directly. RStudio updates its Connections tab only when it sees a literal `DBI::dbConnect()` line
+in the code, so a connection made inside a helper function does not appear there; this is why `tcdsb_connect_data_repo()` is defunct.
+
+Store connection settings in `.Renviron` so infrastructure details do not appear in project code. Connection details can then be
+updated centrally without changing existing analysis projects.
+
+## Setting up `.Renviron`, and the standard connection (laptop, interactive use)
+
+```{r}
+# In your R console, run:
+usethis::edit_r_environ()
+
+# Add the lines provided in the file on the department sharepoint/onedrive:
+#   Documentation/R/R_Environment.docx
+
+# Note that environment variables from this file can then be accessed using:
+Sys.getenv("VARIABLE_NAME")
+
+# STANDARD CONNECTION (Laptop / Interactive Use)
+data_repo <- DBI::dbConnect(
+  odbc::odbc(),
+  Server = Sys.getenv("DATA_REPO_URL"),
+  Database = Sys.getenv("DATA_REPO_DATABASE"),
+  Authentication = "ActiveDirectoryInteractive",
+  UID = paste0(Sys.getenv("USERNAME"), "@tcdsb.org"),
+  Driver = Sys.getenv("DRIVER"),
+  Encrypt = "yes"
+)
+
+# You will be asked to authenticate with MFA when connecting.
+#
+# To improve reproducibility, place database downloads in an
+# 01_data_download.R or 01_data_cleaning.R script and save the
+# resulting intermediate files. Subsequent scripts can then use
+# the saved data without repeatedly connecting to the database.
+```
+
+
+## Automated connection using a service account
+
+```{r}
+# Service accounts are tightly scoped for scheduled refreshes, automated
+# reports, and unattended data pipelines.
+
+srv_act <- "service_account_name"
+
+for (i in 1:3) { # Try the connection 3 times
+
+  data_repo <- tryCatch(
+    DBI::dbConnect(
+      odbc::odbc(),
+      Server = Sys.getenv("DATA_REPO_URL"),
+      Database = Sys.getenv("DATA_REPO_DATABASE"),
+      UID = srv_act,
+      PWD = keyring::key_get(
+        service = "servicename",
+        username = srv_act
+      ),
+      Driver = Sys.getenv("DRIVER"),
+      Encrypt = "yes"
+    ),
+    error = function(e) NULL
+  )
+
+  if (!is.null(data_repo))
+    break
+
+  if (i < 3)
+    Sys.sleep(30)
+}
+
+if (is.null(data_repo))
+  stop("Could not connect after 3 attempts.")
+# Note that using `tryCatch()` may break Rstudio's connection pane.
+```
+
+
+## Different connection strategies by environment
+
+```{r}
+# ENVIRONMENT is set in .Renviron
+
+if (Sys.getenv("ENVIRONMENT") == "Laptop") {
+
+  data_repo <- DBI::dbConnect(
+    odbc::odbc(),
+    Server = Sys.getenv("DATA_REPO_URL"),
+    Database = Sys.getenv("DATA_REPO_DATABASE"),
+    Authentication = "ActiveDirectoryInteractive",
+    UID = paste0(Sys.getenv("USERNAME"), "@tcdsb.org"),
+    Driver = Sys.getenv("DRIVER"),
+    Encrypt = "yes"
+  )
+
+} else if (Sys.getenv("ENVIRONMENT") == "VPS") {
+  srv_act <- "service_account_name"
+  data_repo <- DBI::dbConnect(
+    odbc::odbc(),
+    Server = Sys.getenv("DATA_REPO_URL"),
+    Database = Sys.getenv("DATA_REPO_DATABASE"),
+    UID = srv_act,
+    PWD = keyring::key_get(
+      service = "studentanalytics",
+      username = srv_act
+    ),
+    Driver = Sys.getenv("DRIVER"),
+    Encrypt = "yes"
+  )
+
+}
+
+# Local server using Windows authentication:
+# Change to whatever .Renviron variables are needed.
+local <- DBI::dbConnect(
+  odbc::odbc(),
+  Server = Sys.getenv("LOCAL_URL"),
+  Database = Sys.getenv("LOCAL_DATABASE"),
+  Driver = Sys.getenv("DRIVER"),
+  Trusted_Connection = "Yes",
+  timeout = 30
+  )
+```
+
+
+## Data loader / table upload account
+
+```{r}
+# Example of using a data upload-only restricted service account:
+srv_act <- "service_account_name"
+data_repo <- DBI::dbConnect(
+  odbc::odbc(),
+  Server = Sys.getenv("DATA_REPO_URL"),
+  Database = Sys.getenv("DATA_REPO_DATABASE"),
+  UID = srv_act,
+  PWD = keyring::key_get(
+    service = "servicename",
+    username = srv_act
+  ),
+  Driver = Sys.getenv("DRIVER"),
+  Encrypt = "yes"
+)
+
+DBI::dbWriteTable(
+  conn = data_repo,
+  name = DBI::Id(table = "test_upload"),
+  value = palmerpenguins::penguins
+)
+# Non-default schema can be specified with schema = "alternative_schema" 
+# and use schema.tablename elsewhere.
+
+DBI::dbGetQuery(
+  data_repo,
+  "drop table if exists test_upload"
+)
+
+DBI::dbDisconnect(data_repo)
+
+
+# SQL command for rotating a loader account password:
+#
+# alter user service_account_name with password = 'new_secure_password'
+```
