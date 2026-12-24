@@ -48,5 +48,5 @@ tcdsb_gt_table <- function(df, table_font = "Century Gothic", fontsize = 1, titl
     ) |>
     # Adds striping to cells, for Typst and PDF
     gt::tab_style(style = gt::cell_fill(color = "grey95"),
-                  locations = gt::cells_body(rows = seq(2, nrow({{ df }}), 2)))
+                  locations = gt::cells_body(rows = seq_len(nrow(df)) %% 2 == 0))
 }
