@@ -6,13 +6,13 @@ $if(subtitle)$
   subtitle: [$subtitle$],
 $endif$
 $if(dept)$
-  dept: "$dept$",
+  dept: [$dept$],
 $endif$
 $if(date)$
-  date: "$date$",
+  date: [$date$],
 $endif$
-$if(author)$
-  author: "$author$",
+$if(by-author)$
+  author: [$for(by-author)$$it.name.literal$$sep$, $endfor$],
 $endif$
 $if(season)$
   season: [$season$],
@@ -34,6 +34,16 @@ $if(mainfont)$
 $endif$
 $if(fontsize)$
   fontsize: $fontsize$,
+$endif$
+$if(section-numbering)$
+  section-numbering: "$section-numbering$",
+$endif$
+$if(toc)$
+  toc: true,
+$if(toc-title)$
+  toc-title: [$toc-title$],
+$endif$
+  toc-depth: $toc-depth$,
 $endif$
   doc,
 )

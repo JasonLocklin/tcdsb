@@ -1,158 +1,47 @@
 #let tcdsb_colors = (
-  grey: rgb("#8E8E90"),
+  grey: rgb("#6D6E71"),
   board_maroon: rgb("#951B1E"),
   dark_maroon: rgb("#2D0026"),
   med_maroon: rgb("#BA7D6B"),
   aqua: rgb("#016567"),
-  light_blue_1: rgb("#6BCAD4"),
-  light_blue_2: rgb("#8EB8C2"),
 )
 
 
 //
-// Cover page
+// Cover page: the logo at the top, the title block in the middle, who and when at the bottom
 //
 #let coverpage(
-  title: [],
-  subtitle: [],
-  season: [],
-  date: [],
-  dept:[],
-  author: [], 
-) = [
-  #set page(
-   footer: none,
-   margin: (
-      left: 0.5in,
-      right: 0.5in,
-      top: 1.25in,
-      bottom: 0.5in,
-    ),
-  )
+  title: none,
+  subtitle: none,
+  season: none,
+  date: none,
+  dept: none,
+  author: none,
+) = page(
+  header: none,
+  footer: none,
+  margin: (x: 0.5in, top: 0.25in, bottom: 0.5in),
+  {
+    set par(leading: 0.55em)
+    move(dx: -0.25in, image("/_extensions/tcdsb/assets/r_a_logo.png", width: 2in))
+    v(1.5in)
+    text(size: 18pt, season)
 
-  #place(
-    top + left,
-    dx: -0.25in,
-    dy: -1in,
-      )[
-        #image(
-          "/_extensions/tcdsb/assets/r_a_logo.png",
-          width: 2in,
-          )
-        ]
+    // The gaps shrink as the title grows, so a long title does not run into the subtitle.
+    v(1.2fr)
+    block(width: 75%, text(size: 44pt, weight: 700, title))
+    v(0.25in)
+    v(1fr)
+    block(width: 75%, text(size: 30pt, subtitle))
+    v(1.6fr)
 
-  #place(
-    top + left,
-    dx: 0in,
-    dy: 1.5in,
-    )[
-      #text(
-        size: 18pt,
-        weight: 400,
-        fill: black,
-        )[ #season ]
-      ]
-
-  #place(
-    horizon + left,
-    dx: 0in,
-    dy: -1in,
-    )[
-    #box(width: 75%)[
-      #par(leading: 0.55em)[
-        #text(
-            size: 44pt,
-            weight: 700,
-            fill: black,
-            )[#title]
-            ]
-          ]]
-
-  #place(
-    horizon + left,
-    dx: 0in,
-    dy: 1in,
-    )[
-    #box(width: 50%)[
-      #par(leading: 0.55em)[
-        #text(
-            size: 30pt,
-            weight: 400,
-            fill: black,
-            )[#subtitle]
-            ]
-          ]]
-
-  #place(
-    bottom + left,
-    dx: 0in,
-    dy: -1in,
-    )[
-  #image(
-    "/_extensions/tcdsb/assets/mysp_three_lines.png",
-    width: 100%
-    )
-    ]
-
-  #place(
-    bottom + left,
-    dx: 0in,
-    dy: -0.75in,
-    )[
-    #text(size: 14pt, fill: tcdsb_colors.board_maroon,)[#dept]
-    ]
-
-
-  #if author != none and author != [] [
-    #place(
-      bottom + left,
-      dx: 0in,
-      dy: -0.5in,
-      )[
-      #text(size: 14pt)[Produced by #author]
-      ]
-  ]
-
-  #place(
-    bottom + left,
-    dx: 0in,
-    dy: -0.25in,
-    )[
-    #text(size: 14pt)[#date]
-    ]
-
-
-
-  #pagebreak()
-  #counter(page).update(1)
-]
-
-//
-// Heading styles
-//
-#show heading.where(level: 1): it => block(width: 100%)[
-  #set align(center)
-  #set text(
-    size: 20pt,
-    weight: 400,
-    fill: tcdsb_colors.board_maroon,
-  )
-  #smallcaps(it.body)
-]
-
-#show heading.where(level: 2): it => text(
-  size: 16pt,
-  weight: 700,
-  fill: tcdsb_colors.dark_maroon,
-  it.body,
-)
-
-#show heading.where(level: 3): it => text(
-  size: 14pt,
-  weight: 700,
-  style: "italic",
-  fill: tcdsb_colors.med_maroon,
-  it.body,
+    image("/_extensions/tcdsb/assets/mysp_three_lines.png", width: 100%)
+    set text(size: 14pt)
+    text(fill: tcdsb_colors.board_maroon, dept)
+    linebreak()
+    if author not in (none, []) [Produced by #author \ ]
+    date
+  },
 )
 
 //
@@ -171,6 +60,10 @@
   region: "US",
   font: "Century Gothic",
   fontsize: 11pt,
+  section-numbering: none,
+  toc: false,
+  toc-title: auto,
+  toc-depth: 3,
   doc,
 ) = {
 
@@ -201,27 +94,18 @@
       dept: dept,
       author: author,
     )
+    counter(page).update(1)
   }
 
-  show heading.where(level: 1): set text(
-    weight: 300,
-    size: 24pt,
-  )
-
-  show heading.where(level: 1): set block(
-    width: 100%,
-    below: 1em,
-  )
-
-  show heading.where(level: 2): it => {
-    set block(width: 100%, below: 1em)
-    block(upper(it))
-  }
-
-  show heading.where(level: 3): it => {
-    set block(width: 100%, below: 1em)
-    block(upper(it))
-  }
+  set heading(numbering: section-numbering)
+  show heading: set block(width: 100%, below: 1em)
+  show heading.where(level: 1): set align(center)
+  show heading.where(level: 1): set text(size: 20pt, weight: 400, fill: tcdsb_colors.board_maroon)
+  show heading.where(level: 1): smallcaps
+  show heading.where(level: 2): set text(size: 16pt, weight: 700, fill: tcdsb_colors.dark_maroon)
+  show heading.where(level: 2): upper
+  show heading.where(level: 3): set text(size: 14pt, weight: 700, style: "italic", fill: tcdsb_colors.med_maroon)
+  show heading.where(level: 3): upper
 
   show link: underline
   show link: set underline(
@@ -230,7 +114,7 @@
   )
 
   show link: set text(
-    fill: tcdsb_colors.light_blue_1,
+    fill: tcdsb_colors.aqua,
   )
 
   set page(
@@ -288,6 +172,11 @@
       ],
       )
     )
+
+  if toc {
+    outline(title: toc-title, depth: toc-depth)
+    pagebreak()
+  }
 
   doc
 }
