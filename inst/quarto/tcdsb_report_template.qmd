@@ -8,7 +8,8 @@ dept: "RESEARCH or ANALYTICS REPORT" #  Choose one, keep all caps
 fig-width: 8
 fig-height: 4
 format: 
-  typst: default
+  typst:
+    pdf-standard: ua-1 # accessible PDF: every figure needs a fig-alt, or the render stops
   gfm: 
     shift-heading-level-by: 1
     fig-dpi: 300
@@ -59,6 +60,7 @@ Here is a description of the chart. This shows the MPG vs Horsepower from the mt
 ::: {.column width="60%"}
 ```{r}
 #| label: fig-mtcars1
+#| fig-alt: "Scatter plot of 32 cars. Miles per gallon fall as horsepower rises, for automatic and manual cars."
 #| warning: FALSE
 
 library(tidyverse)
@@ -79,6 +81,7 @@ Also, charts can be placed under text like below:
 
 ```{r}
 #| label: fig-mtcars2
+#| fig-alt: "Bar chart of the number of automatic and manual cars with 4, 6 and 8 cylinders. Most 4-cylinder cars are manual and most 8-cylinder cars are automatic."
 #| warning: FALSE
 
 mtcars2 <- mtcars
@@ -152,7 +155,7 @@ gtcars |>
     ) |> 
   tab_style(# Grouping Title
     style = list(
-      cell_text(weight = "bold", color = "white"),
+      cell_text(weight = "bold", color = "black"),
       cell_fill(color = "#BA7D6B")
     ),
     locations = cells_row_groups()) |>

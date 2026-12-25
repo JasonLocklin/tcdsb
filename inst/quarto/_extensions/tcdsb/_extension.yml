@@ -11,6 +11,9 @@ contributes:
     format:
       typst:
         mainfont: Century Gothic
+        margin:
+          x: 1in
+          y: 1in
         template-partials:
           - typst-template.typ
           - typst-show.typ

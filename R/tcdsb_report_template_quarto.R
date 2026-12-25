@@ -11,6 +11,9 @@
 #' - `.Rprofile`, if there is none, which calls [tcdsb_defaults()]. R then skips
 #'   your personal `.Rprofile` in this project.
 #'
+#' `pdf-standard: ua-1` in the report makes an accessible PDF. Every figure then
+#' needs a `fig-alt`, the text that a screen reader reads, or the render stops.
+#'
 #' A website or book has a `type:` of its own. There, copy the settings under
 #' `format:` in `_extensions/tcdsb/_extension.yml` to `_quarto.yml`, and put
 #' `_extensions/tcdsb/` in front of the file names.

@@ -23,12 +23,6 @@ $endif$
 $if(region)$
   region: "$region$",
 $endif$
-$if(margin)$
-  margin: ($for(margin/pairs)$$margin.key$: $margin.value$,$endfor$),
-$endif$
-$if(papersize)$
-  paper: "$papersize$",
-$endif$
 $if(mainfont)$
   font: ("$mainfont$",),
 $endif$

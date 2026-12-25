@@ -27,6 +27,9 @@ their own. Three things are added to the working directory:
 your personal \code{.Rprofile} in this project.
 }
 
+\code{pdf-standard: ua-1} in the report makes an accessible PDF. Every figure then
+needs a \code{fig-alt}, the text that a screen reader reads, or the render stops.
+
 A website or book has a \verb{type:} of its own. There, copy the settings under
 \verb{format:} in \verb{_extensions/tcdsb/_extension.yml} to \verb{_quarto.yml}, and put
 \verb{_extensions/tcdsb/} in front of the file names.
