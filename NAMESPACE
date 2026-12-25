@@ -2,6 +2,7 @@
 
 export(tcdsb_colours_fonts)
 export(tcdsb_connect_data_repo)
+export(tcdsb_defaults)
 export(tcdsb_diverge_plot_function)
 export(tcdsb_diverge_plot_other_function)
 export(tcdsb_ggplot_theme)

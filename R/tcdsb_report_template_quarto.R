@@ -1,59 +1,42 @@
 #' Report Template - Quarto PDF
-#' A function that downloads an .qmd template and associate .typ and .lua files for a TCDSB themed report template.
+#' Creates a TCDSB report from the package's `.qmd` template.
+#'
+#' The report itself only says `format: typst`. The project gives the PDF the
+#' TCDSB look, so the same file renders in Quarto's plain style anywhere else.
+#' Other PDF reports in the project take the look too, where they set none of
+#' their own. Three things are added to the working directory:
+#'
+#' - `_extensions/tcdsb/`, the style files. Running this again replaces them.
+#' - `_quarto.yml`, if there is none, with `type: tcdsb` under `project:`.
+#' - `.Rprofile`, if there is none, which calls [tcdsb_defaults()]. R then skips
+#'   your personal `.Rprofile` in this project.
+#'
+#' A website or book has a `type:` of its own. There, copy the settings under
+#' `format:` in `_extensions/tcdsb/_extension.yml` to `_quarto.yml`, and put
+#' `_extensions/tcdsb/` in front of the file names.
 #' @param report_name Name of the new document, without its extension; with or without quotes.
 #' @return
 #' Templates and scripts to create the report
 #' @examples
-#' #tcdsb_report_template_quarto("test_report")
+#' #tcdsb_report_template_quarto(test_report)
 #'
 #' @export
 
-tcdsb_report_template_quarto <- function(report_name){
-  report_name <- as.character(substitute(report_name)) # takes my_report and "my_report"
-  # report_name <- "report_template"
+tcdsb_report_template_quarto <- function(report_name) {
+  report_name <- as.character(substitute(report_name)) # a bare or a quoted name
+  files <- system.file("quarto", package = "tcdsb", mustWork = TRUE)
+  file.copy(file.path(files, "tcdsb_report_template.qmd"), paste0(report_name, ".qmd"))
 
-  if(file.exists("assets")){
-  } else{
-    dir.create("assets")
+  dir.create("_extensions", showWarnings = FALSE)
+  file.copy(file.path(files, "_extensions/tcdsb"), "_extensions", recursive = TRUE, overwrite = TRUE)
+  if (!file.exists("_quarto.yml")) {
+    file.copy(file.path(files, "_quarto.yml"), "_quarto.yml")
+  } else if (!any(grepl("type: *tcdsb", readLines("_quarto.yml", warn = FALSE)))) {
+    warning("Reports here will look plain until _quarto.yml names the TCDSB styles. See ?tcdsb_report_template_quarto")
   }
-
-  if(file.exists("R")){
-  } else{
-    dir.create("R")
+  if (!file.exists(".Rprofile")) {
+    file.copy(file.path(files, "Rprofile"), ".Rprofile")
+  } else if (!any(grepl("tcdsb_defaults", readLines(".Rprofile", warn = FALSE)))) {
+    warning("Plots and tables here will look plain until .Rprofile ends with this line: try(tcdsb::tcdsb_defaults())")
   }
-
-  # Download .qmd ----
-
-  download.file("https://raw.githubusercontent.com/grousell/tcdsb/master/templates/tcdsb_report_template.qmd",
-                destfile = glue::glue("{report_name}.qmd")
-  )
-
-  # Download .typ files ----
-  download.file("https://raw.githubusercontent.com/grousell/tcdsb/refs/heads/master/templates/typst-show.typ",
-                destfile = "typst-show.typ"
-                )
-
-  download.file("https://raw.githubusercontent.com/grousell/tcdsb/refs/heads/master/templates/typst-template.typ",
-                destfile = "typst-template.typ"
-  )
-
-  # Download .lua files ----
-  download.file("https://raw.githubusercontent.com/grousell/tcdsb/refs/heads/master/templates/colbreak.lua",
-                destfile = "colbreak.lua"
-  )
-
-
-  # Download TCDSB images ----
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/mysp_three_lines.png?raw=true",
-                destfile = "assets/mysp_three_lines.png",
-                mode = "wb")
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/tcdsb_logo_maroon.png?raw=true",
-                destfile = "assets/tcdsb_logo_maroon.png",
-                mode = "wb")
-
-  download.file("https://github.com/grousell/tcdsb/blob/master/assets/r_a_logo.png?raw=true",
-                destfile = "assets/r_a_logo.png",
-                mode = "wb")
-
-  }
+}

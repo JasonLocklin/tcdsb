@@ -1,0 +1,16 @@
+title: TCDSB report styles
+author: TCDSB Research and Analytics
+version: 1.0.0
+contributes:
+  shortcodes:
+    - colbreak.lua
+  project:
+    project:
+      type: default
+    # Settings for every report in the project that says `format: typst`
+    format:
+      typst:
+        mainfont: Century Gothic
+        template-partials:
+          - typst-template.typ
+          - typst-show.typ

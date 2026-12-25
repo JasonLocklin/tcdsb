@@ -1,0 +1,3 @@
+# TCDSB look for the plots and tables in this project.
+# try() lets reports render in the plain look where tcdsb is missing or old
+try(tcdsb::tcdsb_defaults())

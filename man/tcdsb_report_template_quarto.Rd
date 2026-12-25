@@ -3,7 +3,7 @@
 \name{tcdsb_report_template_quarto}
 \alias{tcdsb_report_template_quarto}
 \title{Report Template - Quarto PDF
-A function that downloads an .qmd template and associate .typ and .lua files for a TCDSB themed report template.}
+Creates a TCDSB report from the package's \code{.qmd} template.}
 \usage{
 tcdsb_report_template_quarto(report_name)
 }
@@ -14,10 +14,24 @@ tcdsb_report_template_quarto(report_name)
 Templates and scripts to create the report
 }
 \description{
-Report Template - Quarto PDF
-A function that downloads an .qmd template and associate .typ and .lua files for a TCDSB themed report template.
+The report itself only says \code{format: typst}. The project gives the PDF the
+TCDSB look, so the same file renders in Quarto's plain style anywhere else.
+Other PDF reports in the project take the look too, where they set none of
+their own. Three things are added to the working directory:
+}
+\details{
+\itemize{
+\item \verb{_extensions/tcdsb/}, the style files. Running this again replaces them.
+\item \verb{_quarto.yml}, if there is none, with \code{type: tcdsb} under \verb{project:}.
+\item \code{.Rprofile}, if there is none, which calls \code{\link[=tcdsb_defaults]{tcdsb_defaults()}}. R then skips
+your personal \code{.Rprofile} in this project.
+}
+
+A website or book has a \verb{type:} of its own. There, copy the settings under
+\verb{format:} in \verb{_extensions/tcdsb/_extension.yml} to \verb{_quarto.yml}, and put
+\verb{_extensions/tcdsb/} in front of the file names.
 }
 \examples{
-#tcdsb_report_template_quarto("test_report")
+#tcdsb_report_template_quarto(test_report)
 
 }
