@@ -36,6 +36,7 @@ Imports:
     rstudioapi,
     scales,
     tictoc,
+    tools,
     tidyverse,
     janitor,
     usethis

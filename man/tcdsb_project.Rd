@@ -29,7 +29,7 @@ tcdsb_project(
 
 \item{include_presentation}{Logical. Include Quarto presentation stub.}
 
-\item{include_pdf_report}{Logical. Include Quarto PDF report stub.}
+\item{include_pdf_report}{Logical. Add a PDF report, \code{reports/report.qmd}.}
 
 \item{include_webpage}{Logical. Include Quarto webpage stub.}
 
@@ -40,5 +40,6 @@ Called for side effects.
 }
 \description{
 Scaffold function for the RStudio New Project wizard. Can also be called
-directly from the console.
+directly from the console. The project has the TCDSB styles from the start:
+any report in it that says \code{format: typst} is a TCDSB PDF, saved in \verb{output/}.
 }

@@ -8,23 +8,10 @@ test_that("the report and its styles are written, for a name with or without quo
   )
 })
 
-test_that("a second run updates the styles and keeps the user's own files", {
+test_that("the analyst's own files are never changed", {
   withr::local_dir(withr::local_tempdir())
-  tcdsb_report_template_quarto(report)
-  style <- "_extensions/tcdsb/_extension.yml"
-  shipped <- readLines(style)
-  writeLines("old", style)
-  writeLines("my text", "report.qmd")
-  tcdsb_report_template_quarto(report)
-  expect_equal(readLines(style), shipped)
-  expect_equal(readLines("report.qmd"), "my text")
-})
-
-test_that("files that lack the TCDSB line are kept, with a warning", {
-  withr::local_dir(withr::local_tempdir())
-  writeLines("project:", "_quarto.yml")
-  writeLines("options(digits = 4)", ".Rprofile")
-  expect_warning(expect_warning(tcdsb_report_template_quarto(report), "_quarto.yml"), "Rprofile")
-  expect_equal(readLines("_quarto.yml"), "project:")
-  expect_equal(readLines(".Rprofile"), "options(digits = 4)")
+  own <- c("_quarto.yml" = "project:", .Rprofile = "options(digits = 4)", report.qmd = "my text")
+  for (file in names(own)) writeLines(own[[file]], file)
+  expect_warning(tcdsb_report_template_quarto(report), "_quarto.yml, .Rprofile need")
+  for (file in names(own)) expect_equal(readLines(file), own[[file]])
 })

@@ -28,6 +28,8 @@
 ### Project Structure:
 
 Project Directory
+├── _extensions
+│   └── TCDSB report styles. Do not edit: tcdsb::tcdsb_update_project() updates them.
 ├── assets
 │   └── Non-data files required for output.
 ├── data
@@ -40,5 +42,7 @@ Project Directory
 │   ├── R scripts, in the format of ##_scriptname.R
 │   └── The scripts are intended to be run in numerical order.
 ├── README.md (this file)
-└── reference_docs
-    └── Other documents from internal or external sources.
+├── reference_docs
+│   └── Other documents from internal or external sources.
+└── reports
+    └── Quarto reports (.qmd), if any. The rendered files go to output.

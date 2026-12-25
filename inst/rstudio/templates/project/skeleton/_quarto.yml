@@ -1,0 +1,4 @@
+project:
+  type: tcdsb          # reports that say `format: typst` get the TCDSB look
+  execute-dir: project # paths in every report start at the project folder: "data/scores.csv"
+  output-dir: output   # rendered reports go here

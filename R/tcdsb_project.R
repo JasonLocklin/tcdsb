@@ -1,7 +1,8 @@
 #' Create a TCDSB Project
 #'
 #' Scaffold function for the RStudio New Project wizard. Can also be called
-#' directly from the console.
+#' directly from the console. The project has the TCDSB styles from the start:
+#' any report in it that says `format: typst` is a TCDSB PDF, saved in `output/`.
 #'
 #' @param path Path to the new project directory.
 #' @param project_title Character. Project title.
@@ -9,7 +10,7 @@
 #' @param project_type Character. One of \code{"Research"} or \code{"Analytics"}.
 #' @param source_data Character. Description of source data.
 #' @param include_presentation Logical. Include Quarto presentation stub.
-#' @param include_pdf_report Logical. Include Quarto PDF report stub.
+#' @param include_pdf_report Logical. Add a PDF report, \code{reports/report.qmd}.
 #' @param include_webpage Logical. Include Quarto webpage stub.
 #' @param ... Additional arguments (ignored).
 #'
@@ -55,4 +56,14 @@ tcdsb_project <- function(
   )
   readme      <- gsub("\\{\\{date\\}\\}", Sys.Date(), readme)
   writeLines(readme, readme_path)
+
+  tcdsb_update_project(path, dry_run = FALSE) |> suppressMessages()
+  if (include_pdf_report) {
+    dir.create(file.path(path, "reports"))
+    file.copy(
+      system.file("quarto/tcdsb_report_template.qmd", package = "tcdsb"),
+      file.path(path, "reports/report.qmd")
+    )
+  }
+  invisible()
 }
